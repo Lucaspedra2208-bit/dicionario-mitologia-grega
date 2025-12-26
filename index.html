@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Dicionário de Mitologia Grega</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: Georgia, serif;
+      background: #f2e6c9;
+      margin: 0;
+    }
+
+    header {
+      background: linear-gradient(90deg, #7b5e2a, #c2a65a);
+      padding: 25px;
+      text-align: center;
+      border-bottom: 5px solid #5a4218;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff8e7;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    input, button {
+      padding: 12px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #7b5e2a;
+      color: white;
+      border: none;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Dicionário de Mitologia Grega</h1>
+    <p>Pesquise deuses, heróis e criaturas</p>
+  </header>
+
+  <main>
+    <input id="search" placeholder="Ex: Zeus">
+    <button onclick="buscar()">Pesquisar</button>
+
+    <div id="resultado"></div>
+  </main>
+
+  <script>
+    function buscar() {
+      const nome = document.getElementById("search").value.trim();
+      const div = document.getElementById("resultado");
+
+      if (!nome) return;
+
+      div.innerHTML = "<p>Buscando na Wikipédia...</p>";
+
+      fetch(`https://pt.wikipedia.org/api/rest_v1/page/summary/${nome}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.extract) {
+            div.innerHTML = `
+              <h2>${data.title}</h2>
+              <p>${data.extract}</p>
+              <a href="${data.content_urls.desktop.page}" target="_blank">
+                Ler na Wikipédia
+              </a>
+            `;
+          } else {
+            div.innerHTML = "<p>Nenhuma informação encontrada.</p>";
+          }
+        })
+        .catch(() => {
+          div.innerHTML = "<p>Erro ao buscar informações.</p>";
+        });
+    }
+  </script>
+</body>
+</html>
